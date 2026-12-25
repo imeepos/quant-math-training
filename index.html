@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课题组数学培训</title>
+<style>
+html,body{margin:0;min-height:100%;background:#FAF8F4;color:#1A2B3C;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+#loader{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:28px;box-sizing:border-box;text-align:center}
+.box{max-width:520px;padding:28px 32px;border:1px solid #E4DED2;border-left:4px solid #C9852B;border-radius:10px;background:#fff;box-shadow:0 6px 24px rgba(15,42,67,.07)}
+h1{font-size:22px;margin:0 0 10px;color:#0F2A43}p{font-size:14px;line-height:1.8;color:#4A5B6B;margin:8px 0}
+#status{font-weight:600;color:#0F2A43}.bar{height:3px;background:#F3E3CC;border-radius:99px;overflow:hidden;margin:18px 0 4px}.bar i{display:block;height:100%;width:35%;background:#C9852B;animation:load 1.25s ease-in-out infinite alternate}@keyframes load{from{transform:translateX(-20%)}to{transform:translateX(230%)}}
+.error{display:none;margin-top:12px}.error a{color:#1B4A6B}
+</style>
+</head>
+<body>
+<div id="loader"><div class="box"><h1>课题组数学培训</h1><p id="status">正在载入完整交互式网页…</p><div class="bar"><i></i></div><p>首次载入后会由 CDN 直接提供页面与课件图片。</p><p id="error" class="error">载入暂时失败，请刷新重试；也可直接打开<a id="fallback" href="#">内容镜像</a>。</p></div></div>
+<script>
+(async function(){
+  var bases=["https://cdn.jsdelivr.net/gh/imeepos/quant-math-training@9a41142/", "https://fastly.jsdelivr.net/gh/imeepos/quant-math-training@9a41142/", "https://gcore.jsdelivr.net/gh/imeepos/quant-math-training@9a41142/"];
+  var lastError=null;
+  for(var i=0;i<bases.length;i++){
+    var base=bases[i];
+    try{
+      var ctrl=new AbortController(),timer=setTimeout(function(){ctrl.abort();},20000);
+      var res=await fetch(base+'app.html',{cache:'no-store',signal:ctrl.signal});
+      clearTimeout(timer);
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      var html=await res.text();
+      if(html.indexOf('<!DOCTYPE html>')!==0)throw new Error('invalid content');
+      document.getElementById('status').textContent='正在启动交互功能…';
+      html=html.split('slides/').join(base+'slides/');
+      document.open();
+      document.write(html);
+      document.close();
+      return;
+    }catch(e){lastError=e;}
+  }
+  document.getElementById('status').textContent='页面载入失败';
+  var err=document.getElementById('error');err.style.display='block';
+  document.getElementById('fallback').href=bases[0]+'app.html';
+  console.error(lastError);
+})();
+</script>
+<noscript><p style="padding:24px">需要启用 JavaScript 才能打开交互式网页。</p></noscript>
+</body>
+</html>
